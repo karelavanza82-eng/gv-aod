@@ -1,0 +1,3 @@
+<resources>
+    <string name="accessibility_description">Shows your saved design when the phone locks. Tap to reveal Android’s lock screen. Removes the design after unlock. Uses screen-state events and may lock the screen at the display timeout or when in a pocket. Does not read screen content.</string>
+</resources>

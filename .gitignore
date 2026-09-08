@@ -1,0 +1,29 @@
+# Gradle and Android build output
+.gradle/
+build/
+**/build/
+local.properties
+
+# IDE files
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# Signing material and local secrets
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+
+# Historical local captures; current README previews are explicitly kept.
+preview-*.png
+!preview-gscreen-color-controls.png
+!preview-stacked-clock.png
+!preview-stacked-oled.png
