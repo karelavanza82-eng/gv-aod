@@ -21,7 +21,12 @@ import java.util.concurrent.TimeUnit;
 
 /** Runs on the editor's worker thread. Gallery originals are never modified. */
 public final class ImageAssets {
+    private static SubjectSegmenter segmenter;
     private ImageAssets() {}
+    private static synchronized SubjectSegmenter segmenter() {
+        if(segmenter==null)segmenter=SubjectSegmentation.getClient(new SubjectSegmenterOptions.Builder().enableForegroundBitmap().build());
+        return segmenter;
+    }
     public static String importImage(Context c, Uri uri) throws IOException {
         Bitmap bitmap=ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.getContentResolver(),uri),(decoder,info,source)->{
             int w=info.getSize().getWidth(),h=info.getSize().getHeight();
@@ -38,8 +43,17 @@ public final class ImageAssets {
         }
         return name;
     }
+    public static boolean hasTransparency(Context c,String name) {
+        Bitmap bitmap=BitmapFactory.decodeFile(new File(c.getFilesDir(),name).getPath());
+        if(bitmap==null)return false;
+        try {
+            for(int y=0;y<bitmap.getHeight();y+=2)for(int x=0;x<bitmap.getWidth();x+=2)
+                if(android.graphics.Color.alpha(bitmap.getPixel(x,y))<250)return true;
+            return false;
+        } finally { bitmap.recycle(); }
+    }
     public static String removeBackground(Context c,String name) throws Exception {
-        SubjectSegmenter client=SubjectSegmentation.getClient(new SubjectSegmenterOptions.Builder().enableForegroundBitmap().build());
+        SubjectSegmenter client=segmenter();
         Bitmap input=null;
         try {
             ModuleInstallClient modules=ModuleInstall.getClient(c);
@@ -61,6 +75,11 @@ public final class ImageAssets {
                 if(!foreground || !background)throw new IOException("Could not separate a subject from its background. Try a clearer photo.");
                 return save(c,cutout);
             } finally { if(cutout!=input)cutout.recycle(); }
-        } finally {client.close();if(input!=null)input.recycle();}
+        } finally {
+            // The Play-services beta can throw on its own executor while closing a graph that
+            // rejected an image. Keep one process-scoped client so failures reach the UI instead
+            // of terminating the app; Android reclaims the native graph with the app process.
+            if(input!=null)input.recycle();
+        }
     }
 }

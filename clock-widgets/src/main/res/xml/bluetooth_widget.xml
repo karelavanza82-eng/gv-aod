@@ -1,0 +1,5 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+ android:minWidth="40dp" android:minHeight="40dp" android:minResizeWidth="40dp" android:minResizeHeight="40dp"
+ android:targetCellWidth="1" android:targetCellHeight="1" android:updatePeriodMillis="0"
+ android:initialLayout="@layout/bluetooth_widget" android:previewLayout="@layout/bluetooth_widget" android:previewImage="@drawable/bluetooth_mark"
+ android:resizeMode="none" android:widgetCategory="home_screen"/>

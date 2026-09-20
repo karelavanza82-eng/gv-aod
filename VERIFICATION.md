@@ -1,4 +1,13 @@
-# Verification — Afterglow / 05
+# Verification — Afterglow / 06
+
+Validated on 2026-09-09 (version 2.4, version code 6):
+
+- `assembleDebug lintDebug assembleDebugAndroidTest` passed with the Gradle 8.12.1 wrapper and JDK 25, with zero lint errors.
+- AndroidJUnitRunner reported **OK (10 tests)**. The Depth tests verify the backdrop and additionally prove the requested minute → cutout → hour pixel order. Clock-face coverage now checks eleven distinct faces and their selected foreground color.
+- Installed both APKs on the API 36.1 emulator. UIAutomator confirmed four selectable templates and the Depth photo, clock-color, font, scale, position, outline, date, and decorative-shortcut controls.
+- Rechecked gScreen with the `%` glyph ending before the charge rail and the clock at 200% of its previous size; unavailable 80%/100% estimates render blank, and the former `Tap to open lock screen` canvas caption is no longer drawn.
+- Imported the supplied reference photo through Android's document picker and confirmed it remained private app data and became the backdrop without obscuring the live clock. ML Kit rejected segmentation for that image on this emulator; the failure now leaves Afterglow running, displays a recoverable **Image not changed** dialog, and preserves the original instead of crashing during ML Kit graph cleanup.
+- This emulator check validates native rendering, import, state, and segmentation failure handling. A successful subject cutout, visual edge quality, real lock-cycle display, OEM keyguard interaction, OLED luminance, and power use still require a compatible physical Google Play services device.
 
 Validated on 2026-09-08 (version 2.3, version code 5):
 
@@ -66,3 +75,18 @@ Physical-device acceptance checks still required:
 4. Exercise transparent-image import, long/multiline text, dragging, font/color/size controls, layer ordering, and deletion on the target phone.
 
 `preview-gscreen.png` is the current gScreen editor preview. `preview-editor-v2.png` and `preview-dashboard.png` are historical screenshots and do not represent the current editor. `instructions.md` is the broader specification; see README's coverage section for unimplemented modules.
+
+## Afterglow 2.5 (2026-09-11)
+
+- Afterglow and GV Clock Widgets assembleDebug, lintDebug and Android test APK builds passed after extracting their common bike renderer. Kotlin runtime versions are aligned through the 1.8.22 BOM to resolve the core/ML Kit transitive dependency conflict.
+- All 13 Afterglow instrumentation tests passed on API 36.1. New coverage verifies fixed-width height stretching, independent hour/minute offsets, positive/negative spacing, default compatibility and persistence, six saved bike face names, bounds and composited brightness. Existing subject occlusion tests also passed.
+- All four clock-widget regression tests passed using the shared renderer, including exact-minute and left-hour placement across all six bikes.
+- In the running Afterglow UI, changed Depth height to 159%, hours to −9%, minutes to +6% and spacing to −4%; visually confirmed the taller, vertically offset composition. Selected Bike · Cruiser from Custom's clock chooser and inspected the rendered editor layer.
+- `afterglow-v2.5.apk` signature verification passed. Physical keyguard/OEM AOD and launcher behavior were not retested.
+
+## Afterglow 2.6 (2026-09-11)
+
+- Afterglow build, lint and test-APK build passed. All 15 emulator instrumentation tests passed, including every minute's increasing photo-fill area, exact 1%/100% endpoints, five distinct sky textures, four graphical battery styles at empty/half/full, live ring alpha progression, and date-scale serialization. Existing Depth, layer, brightness and bike checks remain passing.
+- Visually inspected all five generated Horizon faces and battery designs at 0/50/100 on black. Selected Horizon Sunrise and Liquid capsule through the running app's clock and information pickers.
+- Clock-widget regression suite rerun because embedded bike date sizing extends the shared renderer with a backward-compatible default.
+- Physical OEM AOD/keyguard and long-duration battery update behavior remain unverified. Generated landscape textures are visual themes, not astronomical calculations.

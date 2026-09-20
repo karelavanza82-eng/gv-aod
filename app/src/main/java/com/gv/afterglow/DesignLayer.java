@@ -11,6 +11,7 @@ public final class DesignLayer {
     public float rotation = 0;
     public boolean flipHorizontal = false, flipVertical = false, animateGradient = true;
     public String originalImage = "";
+    public int dateScale=100;
     public int color = 0xffeeeeee;
     /** When enabled, text continuously sweeps between these two picked colors. */
     public boolean gradient = false;
@@ -19,7 +20,7 @@ public final class DesignLayer {
     public JSONObject json() throws JSONException {
         return new JSONObject().put("id", id).put("type", type).put("text", text)
             .put("font", font).put("align", align).put("x", x).put("y", y)
-            .put("size", size).put("color", color).put("gradient", gradient)
+            .put("dateScale",dateScale).put("size", size).put("color", color).put("gradient", gradient)
             .put("gradientStart", gradientStart).put("gradientEnd", gradientEnd)
             .put("rotation", rotation).put("flipHorizontal", flipHorizontal).put("flipVertical", flipVertical)
             .put("animateGradient", animateGradient).put("originalImage", originalImage);
@@ -29,6 +30,7 @@ public final class DesignLayer {
         l.id = j.optString("id", l.id); l.font = j.optString("font", "sans-serif"); l.align = j.optString("align", "center");
         l.x = clamp((float)j.optDouble("x", .5), .08f, .92f); l.y = clamp((float)j.optDouble("y", .45), .08f, .92f);
         float maxSize=l.type.equals("image")?100f:.65f;
+        l.dateScale=Math.max(50,Math.min(200,j.optInt("dateScale",100)));
         l.size = clamp((float)j.optDouble("size", .09), .01f, maxSize); l.color = j.optInt("color", 0xffeeeeee);
         l.gradient = j.optBoolean("gradient", false);
         l.gradientStart = j.optInt("gradientStart", 0xffff5b48);

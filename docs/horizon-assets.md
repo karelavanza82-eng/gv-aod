@@ -1,0 +1,7 @@
+# Horizon photo textures
+
+Generated with the built-in image-generation tool. Runtime asset: `../app/src/main/assets/horizon-skies.png` (1536 × 1024), containing five equal vertical panels: Sunrise, Sunset, Stars, Dusk, Dawn. The app crops each panel to preserve aspect ratio and clips the photo through the numeral paths; it does not download imagery at runtime.
+
+Final generation prompt:
+
+> Create one production texture atlas for an Android clock whose digits will mask the artwork. Landscape canvas 1536 by 1024. Exactly FIVE equal-width vertical columns edge to edge, no margins, no text, no numbers, no borders. Each column is an independent beautiful atmospheric photographic sky and distant landscape with horizon at 70% height; keep foreground unobtrusive. Column 1 sunrise: luminous honey gold clouds, peach sun low above misty mountains. Column 2 sunset: blazing amber sun over dark mountain silhouettes, burnt orange clouds. Column 3 stars: deep midnight blue Milky Way sparkling stars and a small crescent moon above distant mountain silhouettes. Column 4 dusk: cinematic plum and violet sky with coral horizon and layered lavender hills. Column 5 dawn: cool indigo upper sky fading to pink peach horizon and soft turquoise misty mountains. Rich contrast, realistic cloud texture, no humans, no buildings. All five columns occupy exactly one fifth of the image and should remain distinct, useful as narrow portrait photo textures inside huge bold clock numerals. Save as project asset, do not make a phone mockup.

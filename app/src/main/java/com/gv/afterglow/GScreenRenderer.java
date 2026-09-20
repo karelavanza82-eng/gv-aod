@@ -69,6 +69,9 @@ public final class GScreenRenderer {
     }
 
     public static void draw(Canvas canvas, float width, float height, Paint paint, BatteryInfo battery, int alpha, float reveal, int foreground) {
+        draw(canvas,width,height,paint,battery,alpha,reveal,foreground,1f);
+    }
+    public static void draw(Canvas canvas,float width,float height,Paint paint,BatteryInfo battery,int alpha,float reveal,int foreground,float batteryScale){
         float railX = width * .90f;
         float top = height * .075f;
         float bottom = height * .855f;
@@ -95,9 +98,9 @@ public final class GScreenRenderer {
             canvas.drawLine(railX - tickHalf, y, railX + tickHalf, y, paint);
         }
 
-        drawMilestone(canvas, paint, railX - width * .045f, top + height * .019f, "100%", formatMinutes(battery.timeToFullMinutes), width, alpha);
+        drawMilestone(canvas, paint, railX - width * .045f, top + height * .019f, "100%", formatMinutes(battery.timeToFullMinutes), width*batteryScale, alpha);
         float eightyY = bottom - range * .80f;
-        drawMilestone(canvas, paint, railX - width * .045f, eightyY + height * .014f, "80%", formatMinutes(battery.timeTo80Minutes), width, alpha);
+        drawMilestone(canvas, paint, railX - width * .045f, eightyY + height * .014f, "80%", formatMinutes(battery.timeTo80Minutes), width*batteryScale, alpha);
 
         int visibleLevel = Math.round(shownLevel);
         String hero = Integer.toString(visibleLevel);
@@ -110,24 +113,24 @@ public final class GScreenRenderer {
         paint.setTextAlign(Paint.Align.RIGHT);
         paint.setTypeface(Typeface.create("sans-serif-condensed-light", Typeface.NORMAL));
         paint.setTextScaleX(.72f);
-        paint.setTextSize(width * (hero.length() == 3 ? .37f : .45f));
+        paint.setTextSize(width * (hero.length() == 3 ? .37f : .45f)*batteryScale);
         canvas.drawText(hero, heroRight, heroBaseline, paint);
         float heroLeft = heroRight - paint.measureText(hero);
 
-        paint.setTextAlign(Paint.Align.LEFT);
+        paint.setTextAlign(Paint.Align.RIGHT);
         paint.setTextScaleX(1f);
         paint.setTypeface(Typeface.create("sans-serif-condensed-light", Typeface.NORMAL));
-        paint.setTextSize(width * .065f);
-        canvas.drawText("%", railX - width * .061f, heroBaseline - height * .006f, paint);
+        paint.setTextSize(width * .095f*batteryScale);
+        canvas.drawText("%", percentRight(width), heroBaseline - width * .012f, paint);
 
         paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        paint.setTextSize(width * .034f);
+        paint.setTextSize(timeTextSize(width));
         paint.setTextAlign(Paint.Align.LEFT);
-        canvas.drawText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()), heroLeft, height * .895f, paint);
+        canvas.drawText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()), heroLeft, height * .892f, paint);
         paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         paint.setTextSize(width * .025f);
         paint.setColor(MUTED);
-        canvas.drawText(battery.status, heroLeft, height * .918f, paint);
+        canvas.drawText(battery.status, heroLeft, height * .932f, paint);
     }
 
     private static void drawMilestone(Canvas canvas, Paint paint, float x, float baseline, String title, String detail, float width, int alpha) {
@@ -144,12 +147,15 @@ public final class GScreenRenderer {
     }
 
     static String formatMinutes(int minutes) {
-        if (minutes < 0) return "—";
+        if (minutes < 0) return "";
         if (minutes == 0) return "Now";
         if (minutes < 60) return minutes + "m";
         int hours = minutes / 60, rest = minutes % 60;
         return rest == 0 ? hours + "h" : hours + "h " + rest + "m";
     }
+
+    static float percentRight(float width) { return width * .865f; }
+    static float timeTextSize(float width) { return width * .068f; }
 
     private GScreenRenderer() { }
 }

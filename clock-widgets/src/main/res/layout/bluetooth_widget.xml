@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/bluetooth_root" android:layout_width="match_parent" android:layout_height="match_parent"
+ android:orientation="vertical" android:gravity="center" android:padding="3dp" android:background="@drawable/bluetooth_widget_background">
+ <ImageView android:id="@+id/bluetooth_icon" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/bluetooth_mark_off" android:contentDescription="@null"/>
+ <TextView android:id="@+id/bluetooth_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:includeFontPadding="false" android:letterSpacing="0.12" android:maxLines="1" android:text="@string/bluetooth_status_off" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+</LinearLayout>

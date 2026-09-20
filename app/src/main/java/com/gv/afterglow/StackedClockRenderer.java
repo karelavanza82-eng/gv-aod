@@ -31,6 +31,9 @@ public final class StackedClockRenderer {
 
     public static void draw(Canvas canvas, float width, float height, Paint paint, Settings settings,
                             GScreenRenderer.BatteryInfo battery, float reveal) {
+        draw(canvas,width,height,paint,settings,battery,reveal,1f,1f);
+    }
+    public static void draw(Canvas canvas,float width,float height,Paint paint,Settings settings,GScreenRenderer.BatteryInfo battery,float reveal,float dateScale,float batteryScale){
         canvas.drawColor(settings.background);
         paint.reset();paint.setAntiAlias(true);paint.setColor(settings.accent);paint.setTextAlign(Paint.Align.CENTER);
         paint.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));paint.setTextScaleX(1.03f);
@@ -50,11 +53,12 @@ public final class StackedClockRenderer {
         paint.setTextScaleX(1f);paint.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));paint.setTextSize(width*.052f);
         float infoY=height*.68f;
         if(settings.showDate) {
+            canvas.save();canvas.scale(dateScale,dateScale,width*.5f,infoY);
             String date=new SimpleDateFormat("EEE dd",Locale.getDefault()).format(now).toUpperCase(Locale.ROOT);
             float textWidth=paint.measureText(date),icon=width*.042f,gapWidth=width*.025f;
             float left=width*.5f-(icon+gapWidth+textWidth)*.5f;
             drawCalendar(canvas,paint,left,infoY-icon*.83f,icon);
-            paint.setTextAlign(Paint.Align.LEFT);canvas.drawText(date,left+icon+gapWidth,infoY,paint);
+            paint.setTextAlign(Paint.Align.LEFT);canvas.drawText(date,left+icon+gapWidth,infoY,paint);canvas.restore();
         }
         if(settings.showWeather) {
             String temperature=settings.temperature+"°";
@@ -65,7 +69,7 @@ public final class StackedClockRenderer {
             paint.setTextAlign(Paint.Align.LEFT);canvas.drawText(temperature,left+icon+gapWidth,baseline,paint);
         }
         if(settings.showFooter) {
-            paint.setTextAlign(Paint.Align.CENTER);paint.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));paint.setTextSize(width*.021f);
+            paint.setTextAlign(Paint.Align.CENTER);paint.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));paint.setTextSize(width*.021f*batteryScale);
             canvas.drawText(footer(battery,now),width*.5f,height*.958f,paint);
         }
     }

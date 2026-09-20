@@ -25,6 +25,8 @@ public final class AodCanvas extends View {
     private long templateAnimationStarted, batteryReadAt;
     private GScreenRenderer.BatteryInfo batteryInfo;
     private boolean fixedBatteryInfo;
+    private String depthBackgroundFile="",depthSubjectFile="";
+    private Bitmap depthBackground,depthSubject;
     private int brightness = 34;
     private float dragX, dragY, downX, downY;
     private Runnable change, selection;
@@ -51,21 +53,21 @@ public final class AodCanvas extends View {
     public void select(DesignLayer l) { selected=l; deleteBounds.setEmpty(); invalidate(); }
     public DesignLayer selected() { return selected; }
     public void setTemplate(String value) {
-        String next=AodState.TEMPLATE_GSCREEN.equals(value)?AodState.TEMPLATE_GSCREEN:AodState.TEMPLATE_STACKED.equals(value)?AodState.TEMPLATE_STACKED:AodState.TEMPLATE_CUSTOM;
+        String next=AodState.TEMPLATE_GSCREEN.equals(value)?AodState.TEMPLATE_GSCREEN:AodState.TEMPLATE_STACKED.equals(value)?AodState.TEMPLATE_STACKED:AodState.TEMPLATE_DEPTH.equals(value)?AodState.TEMPLATE_DEPTH:AodState.TEMPLATE_CUSTOM;
         if(!next.equals(template)){template=next;selected=null;templateAnimationStarted=SystemClock.uptimeMillis();batteryInfo=null;fixedBatteryInfo=false;}
-        String description=AodState.TEMPLATE_GSCREEN.equals(template)?"gScreen live charging template preview":AodState.TEMPLATE_STACKED.equals(template)?"Stacked clock template preview":"Custom layout canvas. Tap a layer, drag to move, or tap its delete handle.";
+        String description=AodState.TEMPLATE_GSCREEN.equals(template)?"gScreen live charging template preview":AodState.TEMPLATE_STACKED.equals(template)?"Stacked clock template preview":AodState.TEMPLATE_DEPTH.equals(template)?"Depth photo lock-screen template preview":"Custom layout canvas. Tap a layer, drag to move, or tap its delete handle.";
         setContentDescription(description);
-        refreshDynamicData();invalidate();
+        refreshDynamicData();refreshTemplateAssets();invalidate();
     }
     void setBatteryInfoForTest(GScreenRenderer.BatteryInfo value) { batteryInfo=value;fixedBatteryInfo=true;templateAnimationStarted=0; }
     public void refreshDynamicData() {
-        if(AodState.TEMPLATE_CUSTOM.equals(template)||fixedBatteryInfo)return;
+        if((!AodState.TEMPLATE_GSCREEN.equals(template)&&!AodState.TEMPLATE_STACKED.equals(template))||fixedBatteryInfo)return;
         long now=SystemClock.uptimeMillis();
         if(batteryInfo==null||now-batteryReadAt>=15000){batteryInfo=GScreenRenderer.BatteryInfo.read(getContext());batteryReadAt=now;}
     }
     public void setAnimationActive(boolean active) { animationActive=active; removeCallbacks(frame); if(active)invalidate(); }
     public boolean hasAnimatedLayers() {
-        if(!AodState.TEMPLATE_CUSTOM.equals(template) && SystemClock.uptimeMillis()-templateAnimationStarted<850)return true;
+        if((AodState.TEMPLATE_GSCREEN.equals(template)||AodState.TEMPLATE_STACKED.equals(template)) && SystemClock.uptimeMillis()-templateAnimationStarted<850)return true;
         for(DesignLayer l:layers) if(!l.type.equals("image") && l.gradient && l.animateGradient)return true;
         return false;
     }
@@ -94,9 +96,8 @@ public final class AodCanvas extends View {
             float elapsed=templateAnimationStarted==0?1f:Math.min(1f,(SystemClock.uptimeMillis()-templateAnimationStarted)/700f);
             float reveal=1-(float)Math.pow(1-elapsed,3);
             int alpha=editing?255:Math.max(12,brightness*255/100);
-            GScreenRenderer.draw(c,w,h,paint,batteryInfo,alpha,reveal,AodState.gScreenColor(getContext()));
+            GScreenRenderer.draw(c,w,h,paint,batteryInfo,alpha,reveal,AodState.gScreenColor(getContext()),AodState.infoScale(getContext(),"gscreen_battery_scale"));
             c.restore();
-            drawLockedHint(c,w,h);
             scheduleFrame();
             return;
         }
@@ -104,23 +105,31 @@ public final class AodCanvas extends View {
             refreshDynamicData();
             float elapsed=templateAnimationStarted==0?1f:Math.min(1f,(SystemClock.uptimeMillis()-templateAnimationStarted)/700f);
             float reveal=1-(float)Math.pow(1-elapsed,3);
-            StackedClockRenderer.draw(c,w,h,paint,StackedClockRenderer.Settings.read(getContext()),batteryInfo,reveal);
+            StackedClockRenderer.draw(c,w,h,paint,StackedClockRenderer.Settings.read(getContext()),batteryInfo,reveal,AodState.infoScale(getContext(),"stacked_date_scale"),AodState.infoScale(getContext(),"stacked_battery_scale"));
             c.restore();
-            drawLockedHint(c,w,h);
             scheduleFrame();
             return;
         }
+        if(AodState.TEMPLATE_DEPTH.equals(template)) {
+            DepthLockRenderer.draw(c,w,h,paint,depthBackground,depthSubject,DepthLockRenderer.Settings.read(getContext()),AodState.infoScale(getContext(),"depth_date_scale"));
+            c.restore();
+            scheduleFrame();
+            return;
+        }
+        HorizonClock.load(getContext());
         for(DesignLayer l:layers) {
             paint.reset();paint.setAntiAlias(true);paint.setColor(l.color);paint.setAlpha(editing?255:Math.max(12,brightness*255/100));
             paint.setTypeface(Typeface.create(l.font,l.type.equals("clock")?Typeface.BOLD:Typeface.NORMAL));
             float x=l.x*w,y=l.y*h,size=l.size*w;
             RectF box; float[] pivot={x,y}; String[] lines=null;float top=0;
             Bitmap bitmap=images.get(l.text);
+            boolean customBattery=l.type.equals("battery")&&BatteryFaces.style(l.text)>0;
             boolean customClock=l.type.equals("clock") && ClockFaces.custom(l.text);
             if(l.type.equals("image")) {
                 float ih=bitmap==null?size:size*bitmap.getHeight()/bitmap.getWidth();
                 box=new RectF(x-size/2,y-ih/2,x+size/2,y+ih/2);
-            } else if(customClock) box=ClockFaces.bounds(l.text,x,y,size);
+            } else if(customBattery) box=BatteryFaces.bounds(x,y,size);
+            else if(customClock) box=ClockFaces.bounds(l.text,x,y,size);
             else {
                 paint.setTextSize(size);paint.setTextAlign(l.align.equals("left")?Paint.Align.LEFT:l.align.equals("right")?Paint.Align.RIGHT:Paint.Align.CENTER);
                 lines=content(l).split("\n",-1);float max=0;
@@ -137,7 +146,8 @@ public final class AodCanvas extends View {
             if(l.type.equals("image")) {if(bitmap!=null){paint.setFilterBitmap(true);c.drawBitmap(bitmap,null,box,paint);}}
             else {
                 gradient(l,box);
-                if(customClock)ClockFaces.draw(c,l.text,x,y,size,paint);
+                if(customBattery)BatteryFaces.draw(c,x,y,size,paint,BatteryFaces.style(l.text),((android.os.BatteryManager)getContext().getSystemService(Context.BATTERY_SERVICE)).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY));
+                else if(customClock)ClockFaces.draw(c,l.text,x,y,size,paint,l.dateScale/100f);
                 else for(int i=0;i<lines.length;i++)c.drawText(lines[i],x,top+size+i*size*1.2f,paint);
             }
             c.restore();
@@ -155,17 +165,24 @@ public final class AodCanvas extends View {
             deleteBounds.set(tx-r,ty-r,tx+r,ty+r);paint.setStyle(Paint.Style.FILL);c.drawCircle(tx,ty,r,paint);
             paint.setColor(Color.WHITE);paint.setStrokeWidth(3);float d=r*.3f;c.drawLine(tx-d,ty-d,tx+d,ty+d,paint);c.drawLine(tx+d,ty-d,tx-d,ty+d,paint);
         }
-        drawLockedHint(c,w,h);
         scheduleFrame();
-    }
-    private void drawLockedHint(Canvas c,float w,float h) {
-        if(!editing) {paint.reset();paint.setAntiAlias(true);paint.setColor(0xff666666);paint.setTextSize(w*.027f);paint.setTextAlign(Paint.Align.CENTER);c.drawText("Tap to open lock screen",w/2,h*.965f,paint);}
     }
     private void scheduleFrame() {
         removeCallbacks(frame);
         if(animationActive && isShown() && hasAnimatedLayers())postDelayed(frame,50);
     }
-    @Override protected void onDetachedFromWindow(){removeCallbacks(frame);super.onDetachedFromWindow();}
+    public void refreshTemplateAssets(){
+        String background=AodState.TEMPLATE_DEPTH.equals(template)?AodState.depthOriginal(getContext()):"";
+        String subject=AodState.TEMPLATE_DEPTH.equals(template)?AodState.depthSubject(getContext()):"";
+        if(!background.equals(depthBackgroundFile)){if(depthBackground!=null)depthBackground.recycle();depthBackgroundFile=background;depthBackground=decodeSoftBackdrop(background);}
+        if(!subject.equals(depthSubjectFile)){if(depthSubject!=null)depthSubject.recycle();depthSubjectFile=subject;depthSubject=decodePrivate(subject);}
+    }
+    private Bitmap decodePrivate(String name){return name.isEmpty()?null:BitmapFactory.decodeFile(new File(getContext().getFilesDir(),name).getPath());}
+    private Bitmap decodeSoftBackdrop(String name){
+        Bitmap original=decodePrivate(name);if(original==null)return null;int longest=Math.max(original.getWidth(),original.getHeight());if(longest<=72)return original;
+        float scale=72f/longest;Bitmap softened=Bitmap.createScaledBitmap(original,Math.max(1,Math.round(original.getWidth()*scale)),Math.max(1,Math.round(original.getHeight()*scale)),true);original.recycle();return softened;
+    }
+    @Override protected void onDetachedFromWindow(){removeCallbacks(frame);if(depthBackground!=null)depthBackground.recycle();if(depthSubject!=null)depthSubject.recycle();depthBackground=null;depthSubject=null;depthBackgroundFile="";depthSubjectFile="";super.onDetachedFromWindow();}
     @Override public boolean onTouchEvent(MotionEvent e) {
         if(!editing || !AodState.TEMPLATE_CUSTOM.equals(template))return super.onTouchEvent(e);
         switch(e.getActionMasked()) {

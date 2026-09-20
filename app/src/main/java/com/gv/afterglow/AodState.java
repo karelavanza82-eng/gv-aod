@@ -13,7 +13,8 @@ public final class AodState {
     public static final String TEMPLATE_CUSTOM = "custom";
     public static final String TEMPLATE_GSCREEN = "gscreen";
     public static final String TEMPLATE_STACKED = "stacked";
-    public static final String[] TEMPLATES = {TEMPLATE_CUSTOM, TEMPLATE_GSCREEN, TEMPLATE_STACKED};
+    public static final String TEMPLATE_DEPTH = "depth";
+    public static final String[] TEMPLATES = {TEMPLATE_CUSTOM, TEMPLATE_GSCREEN, TEMPLATE_STACKED, TEMPLATE_DEPTH};
     public static final String[] SCENES = {"DOTLINE", "SILENT", "ORBIT"};
     public static SharedPreferences prefs(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
     public static String scene(Context c) { return prefs(c).getString("scene", SCENES[0]); }
@@ -26,10 +27,11 @@ public final class AodState {
     public static String template(Context c) {
         String saved = prefs(c).getString("template", TEMPLATE_CUSTOM);
         if(TEMPLATE_GSCREEN.equals(saved))return TEMPLATE_GSCREEN;
-        return TEMPLATE_STACKED.equals(saved) ? TEMPLATE_STACKED : TEMPLATE_CUSTOM;
+        if(TEMPLATE_STACKED.equals(saved))return TEMPLATE_STACKED;
+        return TEMPLATE_DEPTH.equals(saved) ? TEMPLATE_DEPTH : TEMPLATE_CUSTOM;
     }
     public static void setTemplate(Context c, String template) {
-        String saved=TEMPLATE_GSCREEN.equals(template)?TEMPLATE_GSCREEN:TEMPLATE_STACKED.equals(template)?TEMPLATE_STACKED:TEMPLATE_CUSTOM;
+        String saved=TEMPLATE_GSCREEN.equals(template)?TEMPLATE_GSCREEN:TEMPLATE_STACKED.equals(template)?TEMPLATE_STACKED:TEMPLATE_DEPTH.equals(template)?TEMPLATE_DEPTH:TEMPLATE_CUSTOM;
         prefs(c).edit().putString("template", saved).apply();
     }
     public static int gScreenColor(Context c) { return prefs(c).getInt("gscreen_color", 0xffffffff); }
@@ -43,6 +45,24 @@ public final class AodState {
     public static boolean stackedFooter(Context c) { return prefs(c).getBoolean("stacked_footer", true); }
     public static boolean stackedFahrenheit(Context c) { return prefs(c).getBoolean("stacked_fahrenheit", true); }
     public static int stackedTemperature(Context c) { return prefs(c).getInt("stacked_temperature", 80); }
+    public static float infoScale(Context c,String key) { return Math.max(50,Math.min(150,prefs(c).getInt(key,100)))/100f; }
+    public static String depthOriginal(Context c) { return prefs(c).getString("depth_original", ""); }
+    public static String depthSubject(Context c) { return prefs(c).getString("depth_subject", ""); }
+    public static int depthClockColor(Context c) { return prefs(c).getInt("depth_clock_color", 0xfff5f5f7); }
+    public static int depthSubjectScale(Context c) { return prefs(c).getInt("depth_subject_scale", 125); }
+    public static int depthSubjectX(Context c) { return prefs(c).getInt("depth_subject_x", 50); }
+    public static int depthSubjectY(Context c) { return prefs(c).getInt("depth_subject_y", 61); }
+    public static int depthClockScale(Context c) { return prefs(c).getInt("depth_clock_scale", 100); }
+    public static int depthClockHeight(Context c) { return prefs(c).getInt("depth_clock_height", 100); }
+    public static int depthHourOffset(Context c) { return prefs(c).getInt("depth_hour_offset", 0); }
+    public static int depthMinuteOffset(Context c) { return prefs(c).getInt("depth_minute_offset", 0); }
+    public static int depthClockSpacing(Context c) { return prefs(c).getInt("depth_clock_spacing", 0); }
+    public static int depthClockY(Context c) { return prefs(c).getInt("depth_clock_y", 35); }
+    public static int depthBackdropDim(Context c) { return prefs(c).getInt("depth_backdrop_dim", 58); }
+    public static int depthFont(Context c) { return prefs(c).getInt("depth_font", 0); }
+    public static boolean depthOutline(Context c) { return prefs(c).getBoolean("depth_outline", true); }
+    public static boolean depthDate(Context c) { return prefs(c).getBoolean("depth_date", true); }
+    public static boolean depthShortcuts(Context c) { return prefs(c).getBoolean("depth_shortcuts", true); }
     public static List<DesignLayer> layers(Context c) {
         List<DesignLayer> result = new ArrayList<>(); String raw = prefs(c).getString("layers", null);
         if (raw != null) {

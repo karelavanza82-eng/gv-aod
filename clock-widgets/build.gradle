@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' }
+android {
+    sourceSets.main.java.srcDir rootProject.file('shared/src/main/java')
+ namespace 'com.gv.clockwidgets'
+ compileSdk 36
+ defaultConfig { applicationId 'com.gv.clockwidgets'; minSdk 29; targetSdk 32; versionCode 7; versionName '1.6'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ lint { disable 'ExpiredTargetSdkVersion' } // Sideloaded utility: API 32 compatibility is required for direct Bluetooth toggling.
+}
+dependencies { implementation 'androidx.core:core:1.15.0'; androidTestImplementation 'androidx.test:runner:1.6.2'; androidTestImplementation 'androidx.test.ext:junit:1.2.1' }
